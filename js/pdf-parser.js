@@ -628,10 +628,10 @@ const PDFParser = (() => {
         for (const text of textRows) {
             // 嘗試匹配：品名 數量 單位 單價 小計
             const match = text.match(
-                /(.+?)\s+([\d.]+)\s+[台個套式支張組份箱包瓶罐片條]\s+([\d,.]+)\s+([\d,.-]+)/
+                /(.+?)\s*([\d.]+)\s*[台個套式支張組份箱包瓶罐片條]\s+([\d,.]+)\s+([\d,]+(?:\.\d+)?)/
             );
             if (match) {
-                const name = match[1].replace(/^[\d]+\s+[A-Z]+-\d+\s+/i, '').trim();
+                const name = match[1].replace(/^[\d]+\s*[A-Z]+-\d+\s+/i, '').replace(/^\d+(?=[\u4e00-\u9fff])/, '').trim();
                 if (name && !name.includes('以下空白')) {
                     items.push({
                         name: name,
@@ -689,6 +689,18 @@ const PDFParser = (() => {
             const rows = groupIntoRows(textItems);
             const textRows = rows.map(r => rowToText(r));
             result.items = parseByText(textRows);
+        }
+
+        // 仍抓不到（表頭是圖片/掃描、文字不完整）→ OCR 後備
+        if (result.items.length === 0) {
+            onProgress && onProgress('解析不到品項，正在啟動 OCR 辨識...');
+            try {
+                const ocrText = await extractTextViaOCR(file, onProgress);
+                const ocrItems = parseOcrText(ocrText);
+                if (ocrItems.length > 0) result.items = ocrItems;
+            } catch (err) {
+                console.warn('OCR 後備失敗：', err);
+            }
         }
 
         return result;
