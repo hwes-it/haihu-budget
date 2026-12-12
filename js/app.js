@@ -168,6 +168,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             parsedData = await PDFParser.parse(file, (msg) => showLoading(msg));
+            if (parsedData.items.length === 0 && window.AIParse) {
+                const sess = await AIParse.session().catch(() => null);
+                if (sess) {
+                    showLoading('規則解析不到，正在用 AI 辨識報價單...');
+                    try {
+                        const ai = await AIParse.parse(file);
+                        if (ai && ai.items && ai.items.length) parsedData = ai;
+                    } catch (e) { console.warn('AI 辨識失敗', e); }
+                } else {
+                    showToast('解析不到品項：登入學校帳號可用 AI 辨識', 'error');
+                    if (confirm('這份報價單規則解析不到品項。要登入學校 Google 帳號，用 AI 辨識嗎？')) {
+                        await AIParse.login();
+                        return;
+                    }
+                }
+            }
             hideLoading();
 
             const count = parsedData.items.length;
