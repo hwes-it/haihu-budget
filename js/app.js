@@ -89,6 +89,17 @@ document.addEventListener('DOMContentLoaded', () => {
         resetAll();
     });
 
+    // 手動輸入模式（不上傳報價單）
+    document.getElementById('manualModeBtn')?.addEventListener('click', () => {
+        parsedData = { vendorName: '', quoteDate: '', totalAmount: 0, items: [] };
+        displayParsedData(parsedData);
+        showSteps();
+        updateCategorySelects();
+        addItemRow({ name: '', quantity: 0, unitPrice: 0, subtotal: 0 }, 1);
+        updatePreview();
+        showToast('手動輸入模式：直接填品名、數量、單價', 'success');
+    });
+
     // 新增品項
     addItemBtn.addEventListener('click', () => {
         const currentCount = parsedBody.querySelectorAll('tr').length;
