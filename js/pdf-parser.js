@@ -562,7 +562,7 @@ const PDFParser = (() => {
      * 解析 OCR 輸出文字為品項（比 parseByText 更寬鬆）
      */
     function parseOcrText(ocrText) {
-        const lines = ocrText.split('\n').map(l => l.trim()).filter(l => l.length > 1);
+        const lines = ocrText.split('\n').map(l => l.replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '$1').trim()).filter(l => l.length > 1);
 
         // 先嘗試原有的 parseByText 邏輯
         const byText = parseByText(lines);
@@ -576,7 +576,7 @@ const PDFParser = (() => {
             if (line.includes('以下空白')) break;
 
             if (!headerFound) {
-                if (line.includes('品') && (line.includes('數量') || line.includes('單價') || line.includes('合計'))) {
+                if (((line.includes('品') || line.includes('設備') || line.includes('名稱') || line.includes('規格')) && (line.includes('數量') || line.includes('單價') || line.includes('合計') || line.includes('金額'))) || (line.includes('數量') && line.includes('單價'))) {
                     headerFound = true;
                 }
                 continue;
