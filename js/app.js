@@ -115,6 +115,31 @@ document.addEventListener('DOMContentLoaded', () => {
     // 監聽表單變更以更新預覽
     document.getElementById('unitSelect').addEventListener('change', () => { updatePreview(); saveSettings(); });
     purposeInput.addEventListener('input', updatePreview);
+
+    // 用途說明常用內容（存在這台電腦的瀏覽器）
+    const PURPOSE_KEY = 'haihu-budget-purposes';
+    function loadPurposes() {
+        try { return JSON.parse(localStorage.getItem(PURPOSE_KEY)) || []; } catch { return []; }
+    }
+    function renderPurposes() {
+        const list = document.getElementById('purposeList');
+        if (list) list.innerHTML = loadPurposes().map(p => `<option value="${p.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+    renderPurposes();
+    document.getElementById('savePurposeBtn')?.addEventListener('click', () => {
+        const v = purposeInput.value.trim();
+        if (!v) { showToast('先輸入用途說明再存為常用', 'error'); return; }
+        const arr = loadPurposes();
+        if (!arr.includes(v)) { arr.unshift(v); localStorage.setItem(PURPOSE_KEY, JSON.stringify(arr.slice(0, 50))); renderPurposes(); }
+        showToast('已存為常用用途說明', 'success');
+    });
+    document.getElementById('deletePurposeBtn')?.addEventListener('click', () => {
+        const v = purposeInput.value.trim();
+        const arr = loadPurposes().filter(p => p !== v);
+        localStorage.setItem(PURPOSE_KEY, JSON.stringify(arr));
+        renderPurposes();
+        showToast('已刪除此常用用途說明', 'success');
+    });
     document.getElementById('dateYear').addEventListener('input', updatePreview);
     document.getElementById('dateMonth').addEventListener('input', updatePreview);
     document.getElementById('dateDay').addEventListener('input', updatePreview);
