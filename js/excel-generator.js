@@ -138,6 +138,13 @@ const ExcelGenerator = (() => {
                 (m, a, b, c) => `${a}${b}t="inlineStr"${c}<is><t xml:space="preserve">` + esc + '</t></is></c>'
             );
         }
+        // (c0) sharedStrings 儲存格 t="s"（海湖範本）→ 改 inlineStr
+        const rxShared = new RegExp(
+            `(<c r="${cellRef}")([^>]*)t="s"([^>]*>)<v>[^<]*</v>(</c>)`
+        );
+        if (rxShared.test(xml)) {
+            return xml.replace(rxShared, (m, a, b, c) => `${a}${b}t="inlineStr"${c}<is><t xml:space="preserve">` + esc + '</t></is></c>');
+        }
         // (c) numeric 有值的儲存格 <c ...><v>...</v></c>
         const rxNumV = new RegExp(
             `(<c r="${cellRef}")([^>]*)t="n"([^>]*>)<v>[^<]*</v>(</c>)`
@@ -226,114 +233,36 @@ const ExcelGenerator = (() => {
     }
 
     async function generateViaJSZip(params) {
+        // 海湖格式：單一工作表「請示單」，左動支請示、右黏貼憑證
         const templateData = await loadTemplate();
         const zip = await JSZip.loadAsync(templateData);
-
-        const sheetName = params.templateType;
-        const cells = SHEET_CELLS[sheetName];
-        const sheetFile = SHEET_FILES[sheetName];
-        const otherName = sheetName === '預算內' ? '代收代辦' : '預算內';
-        const otherFile = SHEET_FILES[otherName];
-
-        if (!sheetFile) throw new Error(`未知的工作表類型：${sheetName}`);
-
-        // ===== 為黏存單用途說明格建立「自動換行」樣式 =====
-        // 在 styles.xml 末端附加兩個「與原樣式相同、只多 wrapText」的 cellXfs，
-        // 再讓 P4(代收代辦)/O4(預算內) 指過去，長字串才會自動換行。
-        let stylesXml = await zip.file('xl/styles.xml').async('string');
-        const baseIdx = parseInt(stylesXml.match(/<cellXfs count="(\d+)">/)[1], 10);
-        const WRAP_XF = {
-            '代收代辦': baseIdx,       // xf147 的換行版（fontId 6）
-            '預算內':   baseIdx + 1    // xf231 的換行版（fontId 27）
-        };
-        const newXfs =
-            '<xf numFmtId="0" fontId="6" fillId="0" borderId="2" applyAlignment="1" applyProtection="1" pivotButton="0" quotePrefix="0" xfId="0"><alignment horizontal="center" vertical="center" wrapText="1"/><protection locked="0" hidden="1"/></xf>' +
-            '<xf numFmtId="0" fontId="27" fillId="0" borderId="2" applyAlignment="1" applyProtection="1" pivotButton="0" quotePrefix="0" xfId="0"><alignment horizontal="center" vertical="center" wrapText="1"/><protection locked="0" hidden="1"/></xf>';
-        stylesXml = stylesXml.replace(/(<cellXfs count=")\d+(">)/, `$1${baseIdx + 2}$2`);
-        stylesXml = stylesXml.replace('</cellXfs>', newXfs + '</cellXfs>');
-        zip.file('xl/styles.xml', stylesXml);
-
-        // ===== 修補目標工作表 =====
-        let xml = await zip.file(sheetFile).async('string');
-
-        // 清除所有品項列（避免殘留舊資料）
-        for (const row of ITEM_ROWS) {
-            xml = clearStr(xml, `A${row}`);
-            xml = clearNum(xml,  `C${row}`);
-            xml = clearNum(xml,  `E${row}`);
+        let xml = await zip.file('xl/worksheets/sheet1.xml').async('string');
+        const ITEM_ROWS_H = [20,21,22,23,24,25,26,27];
+        for (const row of ITEM_ROWS_H) {
+            xml = clearStr(xml, `C${row}`);
+            xml = clearNum(xml, `H${row}`);
+            xml = clearNum(xml, `I${row}`);
         }
-
-        // 填入品項
         const items = params.items.slice(0, 8);
-        for (let i = 0; i < items.length; i++) {
-            const row = ITEM_ROWS[i];
-            const item = items[i];
-            if (item.name)      xml = patchStr(xml, `A${row}`, item.name);
-            if (item.quantity)  xml = patchNum(xml,  `C${row}`, Number(item.quantity));
-            if (item.unitPrice) xml = patchNum(xml,  `E${row}`, Number(item.unitPrice));
-        }
-
-        // 用途說明
-        if (params.purpose) xml = patchStr(xml, cells.purposeCell, params.purpose);
-
-        // 黏存單用途說明格：套用自動換行樣式
-        xml = applyVoucherWrap(xml, sheetName, WRAP_XF[sheetName]);
-
-        // 單位別（B13）
-        if (params.unit) xml = patchStr(xml, 'B13', params.unit);
-
-        // 月、日（年由公式 YEAR(TODAY())-1911 自動帶入）
-        if (params.month) xml = patchNum(xml, cells.monthCell, Number(params.month));
-        if (params.day)   xml = patchNum(xml, cells.dayCell,   Number(params.day));
-
-        // 所屬年度（B2）
-        if (params.year) xml = patchNum(xml, 'B2', Number(params.year));
-
-        // 預算科目（B4, B5）
-        if (params.budgetCategory)    xml = patchStr(xml, 'B4', params.budgetCategory);
-        if (params.budgetSubCategory) xml = patchStr(xml, 'B5', params.budgetSubCategory);
-
-        // 解除工作表群組：本表設為唯一被選取的工作表
-        xml = setTabSelected(xml, true);
-
-        zip.file(sheetFile, xml);
-
-        // ===== 清除另一張工作表的品項殘留 =====
-        if (otherFile && zip.file(otherFile)) {
-            let xmlOther = await zip.file(otherFile).async('string');
-            for (const row of ITEM_ROWS) {
-                xmlOther = clearStr(xmlOther, `A${row}`);
-                xmlOther = clearNum(xmlOther,  `C${row}`);
-                xmlOther = clearNum(xmlOther,  `E${row}`);
-            }
-            // 黏存單用途說明格：另一張表也套用自動換行樣式
-            xmlOther = applyVoucherWrap(xmlOther, otherName, WRAP_XF[otherName]);
-            // 解除工作表群組：另一張表取消選取
-            xmlOther = setTabSelected(xmlOther, false);
-            zip.file(otherFile, xmlOther);
-        }
-
-        // ===== 設定開啟時顯示正確工作表（workbook.xml） =====
-        const activeIdx = sheetName === '預算內' ? 1 : 0;
-        let wbXml = await zip.file('xl/workbook.xml').async('string');
-        wbXml = wbXml.replace(
-            /(<workbookView[^>]*)activeTab="\d+"([^>]*\/>)/,
-            `$1activeTab="${activeIdx}"$2`
-        );
-        if (!wbXml.includes('activeTab=')) {
-            wbXml = wbXml.replace(
-                /(<workbookView)([^>]*\/>)/,
-                `$1 activeTab="${activeIdx}"$2`
-            );
-        }
-        zip.file('xl/workbook.xml', wbXml);
-
-        const content = await zip.generateAsync({
-            type: 'uint8array',
-            compression: 'DEFLATE',
-            compressionOptions: { level: 6 }
+        items.forEach((item, i) => {
+            const row = ITEM_ROWS_H[i];
+            if (item.name) xml = patchStr(xml, `C${row}`, item.name);
+            if (item.quantity) xml = patchNum(xml, `H${row}`, Number(item.quantity));
+            if (item.unitPrice) xml = patchNum(xml, `I${row}`, Number(item.unitPrice));
         });
-        return content;
+        if (params.unit) xml = patchStr(xml, 'A3', '單位別：' + params.unit.trim());
+        if (params.year && params.month && params.day)
+            xml = patchStr(xml, 'H3', `中華民國 ${params.year}年${params.month}月${params.day}日`);
+        const CHECKS = { '國民小學教育':'F4', '一般建築及設備':'F5', '應付代收款':'F6', '保證金':'F7' };
+        const LABELS = { F4:'國民小學教育(基金預算)', F5:'一般建築及設備(基金預算)', F6:'應付代收款(計畫申請、専款支用)', F7:'保證(固)金' };
+        for (const [cell, label] of Object.entries(LABELS))
+            xml = patchStr(xml, cell, (CHECKS[params.templateType] === cell ? '■' : '□') + label);
+        if (params.year) xml = patchNum(xml, 'A8', Number(params.year));
+        const subject = params.budgetSubCategory || params.budgetCategory;
+        if (subject) xml = patchStr(xml, 'F8', subject);
+        if (params.purpose) xml = patchStr(xml, 'D10', params.purpose);
+        zip.file('xl/worksheets/sheet1.xml', xml);
+        return await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
     }
 
     // ===== 主要入口 =====

@@ -291,24 +291,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const agencyGroup = document.getElementById('agencyCategoryGroup');
         const agencySubGroup = document.getElementById('agencySubCategoryGroup');
 
-        if (type === '預算內') {
-            budgetGroup.style.display = 'block';
-            budgetSubGroup.style.display = 'block';
-            agencyGroup.style.display = 'none';
-            agencySubGroup.style.display = 'none';
-            populateCategories('預算內');
-        } else {
-            budgetGroup.style.display = 'none';
-            budgetSubGroup.style.display = 'none';
-            agencyGroup.style.display = 'block';
-            agencySubGroup.style.display = 'block';
-            populateCategories('代收代辦');
-        }
+        budgetGroup.style.display = 'block';
+        budgetSubGroup.style.display = 'block';
+        agencyGroup.style.display = 'none';
+        agencySubGroup.style.display = 'none';
+        populateCategories('預算內');
     }
 
     function populateCategories(type) {
         const cats = budgetCategories[type];
-        const selectId = type === '預算內' ? 'budgetCategory' : 'agencyCategory';
+        const selectId = 'budgetCategory';
         const select = document.getElementById(selectId);
 
         select.innerHTML = '<option value="">-- 請選擇一級科目 --</option>';
@@ -326,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateSubCategory(type) {
-        const selectId = type === '預算內' ? 'budgetCategory' : 'agencyCategory';
+        const selectId = 'budgetCategory';
         const subSelectId = type === '預算內' ? 'budgetSubCategory' : 'agencySubCategory';
         const select = document.getElementById(selectId);
         const subSelect = document.getElementById(subSelectId);
@@ -382,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 還原一級科目
             const type = document.getElementById('templateType').value;
-            const catId = type === '預算內' ? 'budgetCategory' : 'agencyCategory';
+            const catId = 'budgetCategory';
             const savedCat = localStorage.getItem(LS_PREFIX + catId);
             if (savedCat) {
                 const el = document.getElementById(catId);
@@ -491,13 +483,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let budgetCat = '';
         let budgetSub = '';
-        if (type === '預算內') {
-            budgetCat = document.getElementById('budgetCategory').value;
-            budgetSub = document.getElementById('budgetSubCategory').value;
-        } else {
-            budgetCat = document.getElementById('agencyCategory').value;
-            budgetSub = document.getElementById('agencySubCategory').value;
-        }
+        budgetCat = document.getElementById('budgetCategory').value;
+        budgetSub = document.getElementById('budgetSubCategory').value;
 
         showLoading('正在產生動支及黏存單...');
 
