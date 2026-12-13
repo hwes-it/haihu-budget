@@ -28,6 +28,8 @@
     <!-- ===== Favicon ===== -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#2563eb">
 
     <link rel="stylesheet" href="css/style.css?v=1.4.6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -269,5 +271,10 @@
     <script src="js/excel-generator.js?v=1.5.2"></script>
     <script src="js/agency-items.js?v=1.5.0"></script>
     <script src="js/app.js?v=1.5.4"></script>
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+    </script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "name": "海湖國小動支及黏存單",
+  "short_name": "動支黏存單",
+  "description": "上傳廠商報價單或手動輸入品項，自動產出海湖國小動支及黏存單 Excel。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
