@@ -127,7 +127,14 @@
                     </svg>
                     新增品項
                 </button>
+                <select id="commonItemSelect" style="max-width:280px;padding:8px;border-radius:8px;">
+                    <option value="">★ 常用品項（尚未儲存）</option>
+                </select>
+                <button class="btn btn-outline" id="addCommonItemBtn" type="button">從常用加入</button>
+                <button class="btn btn-outline" id="saveCommonItemsBtn" type="button">★ 存目前品項為常用</button>
+                <button class="btn btn-outline" id="deleteCommonItemBtn" type="button">刪除選取常用</button>
             </div>
+            <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">常用品項（含單價）存在這台電腦的瀏覽器裡，每位老師各自存自己的；下次從下拉選取按「從常用加入」，數量預設 1，可再修改。</p>
             <div class="warning-box" id="overLimitWarning" style="display:none;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
@@ -277,6 +284,6 @@
     <script src="js/pdf-parser.js?v=1.5.2"></script>
     <script src="js/excel-generator.js?v=1.5.2"></script>
     <script src="js/agency-items.js?v=1.5.0"></script>
-    <script src="js/app.js?v=1.5.0"></script>
+    <script src="js/app.js?v=1.5.3"></script>
 </body>
 </html>
