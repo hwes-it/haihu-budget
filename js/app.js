@@ -210,18 +210,31 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('dateYear').addEventListener('input', updatePreview);
     document.getElementById('dateMonth').addEventListener('input', updatePreview);
     document.getElementById('dateDay').addEventListener('input', updatePreview);
-    document.getElementById('budgetCategory').addEventListener('change', () => {
-        updateSubCategory('預算內');
-        updatePreview();
-        saveSettings();
+    // 預算科目：手動輸入＋常用科目（存在這台電腦的瀏覽器）
+    const SUBJECT_KEY = 'haihu-budget-common-subjects';
+    const subjectInput = document.getElementById('budgetCategory');
+    function loadSubjects() {
+        try { return JSON.parse(localStorage.getItem(SUBJECT_KEY)) || []; } catch { return []; }
+    }
+    function renderSubjects() {
+        const list = document.getElementById('subjectList');
+        if (list) list.innerHTML = loadSubjects().map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+    renderSubjects();
+    subjectInput.addEventListener('input', () => { updatePreview(); saveSettings(); });
+    document.getElementById('saveSubjectBtn')?.addEventListener('click', () => {
+        const v = subjectInput.value.trim();
+        if (!v) { showToast('先輸入預算科目再存為常用', 'error'); return; }
+        const arr = loadSubjects();
+        if (!arr.includes(v)) { arr.unshift(v); localStorage.setItem(SUBJECT_KEY, JSON.stringify(arr.slice(0, 50))); renderSubjects(); }
+        showToast('已存為常用科目', 'success');
     });
-    document.getElementById('budgetSubCategory').addEventListener('change', () => { updatePreview(); saveSettings(); });
-    document.getElementById('agencyCategory').addEventListener('change', () => {
-        updateSubCategory('代收代辦');
-        updatePreview();
-        saveSettings();
+    document.getElementById('deleteSubjectBtn')?.addEventListener('click', () => {
+        const v = subjectInput.value.trim();
+        localStorage.setItem(SUBJECT_KEY, JSON.stringify(loadSubjects().filter(x => x !== v)));
+        renderSubjects();
+        showToast('已刪除此常用科目', 'success');
     });
-    document.getElementById('agencySubCategory').addEventListener('change', () => { updatePreview(); saveSettings(); });
 
     // ===== 核心函式 =====
 
@@ -392,65 +405,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ===== 預算科目選單 =====
 
-    function updateCategorySelects() {
-        const type = templateType.value;
-        const budgetGroup = document.getElementById('budgetCategoryGroup');
-        const budgetSubGroup = document.getElementById('budgetSubCategoryGroup');
-        const agencyGroup = document.getElementById('agencyCategoryGroup');
-        const agencySubGroup = document.getElementById('agencySubCategoryGroup');
+    function updateCategorySelects() { /* 科目已改手動輸入 */ }
 
-        budgetGroup.style.display = 'block';
-        budgetSubGroup.style.display = 'block';
-        agencyGroup.style.display = 'none';
-        agencySubGroup.style.display = 'none';
-        populateCategories('預算內');
-    }
+    function populateCategories(type) { /* 科目已改手動輸入 */ }
 
-    function populateCategories(type) {
-        const cats = budgetCategories[type];
-        const selectId = 'budgetCategory';
-        const select = document.getElementById(selectId);
-
-        select.innerHTML = '<option value="">-- 請選擇一級科目 --</option>';
-        for (const cat of Object.keys(cats)) {
-            const opt = document.createElement('option');
-            opt.value = cat;
-            opt.textContent = cat;
-            select.appendChild(opt);
-        }
-
-        // 清空二級
-        const subSelectId = type === '預算內' ? 'budgetSubCategory' : 'agencySubCategory';
-        const subSelect = document.getElementById(subSelectId);
-        subSelect.innerHTML = '<option value="">-- 請先選擇一級科目 --</option>';
-    }
-
-    function updateSubCategory(type) {
-        const selectId = 'budgetCategory';
-        const subSelectId = type === '預算內' ? 'budgetSubCategory' : 'agencySubCategory';
-        const select = document.getElementById(selectId);
-        const subSelect = document.getElementById(subSelectId);
-        const cat = select.value;
-        const cats = budgetCategories[type];
-
-        subSelect.innerHTML = '<option value="">-- 請選擇二級科目 --</option>';
-
-        if (cat && cats[cat]) {
-            for (const sub of cats[cat]) {
-                if (sub) {
-                    const opt = document.createElement('option');
-                    opt.value = sub;
-                    opt.textContent = sub;
-                    subSelect.appendChild(opt);
-                }
-            }
-        }
-    }
+    function updateSubCategory(type) { /* 科目已改手動輸入 */ }
 
     // ===== A4：LocalStorage 記憶設定 =====
 
     const LS_PREFIX = 'smes_budget_';
-    const LS_FIELDS = ['templateType', 'unitSelect', 'budgetCategory', 'budgetSubCategory', 'agencyCategory', 'agencySubCategory'];
+    const LS_FIELDS = ['templateType', 'unitSelect', 'budgetCategory'];
 
     function saveSettings() {
         try {
@@ -480,25 +444,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // 初始化科目選單（基於已還原的表單類型）
             updateCategorySelects();
 
-            // 還原一級科目
-            const type = document.getElementById('templateType').value;
-            const catId = 'budgetCategory';
-            const savedCat = localStorage.getItem(LS_PREFIX + catId);
-            if (savedCat) {
-                const el = document.getElementById(catId);
-                if (el) {
-                    el.value = savedCat;
-                    updateSubCategory(type);
-                }
-            }
-
-            // 還原二級科目
-            const subCatId = type === '預算內' ? 'budgetSubCategory' : 'agencySubCategory';
-            const savedSubCat = localStorage.getItem(LS_PREFIX + subCatId);
-            if (savedSubCat) {
-                const el = document.getElementById(subCatId);
-                if (el) el.value = savedSubCat;
-            }
+            // 還原預算科目（手動輸入值）
+            const savedSubject = localStorage.getItem(LS_PREFIX + 'budgetCategory');
+            if (savedSubject) document.getElementById('budgetCategory').value = savedSubject;
         } catch {}
     }
 
@@ -592,7 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let budgetCat = '';
         let budgetSub = '';
         budgetCat = document.getElementById('budgetCategory').value;
-        budgetSub = document.getElementById('budgetSubCategory').value;
+        budgetSub = '';
 
         showLoading('正在產生動支及黏存單...');
 
