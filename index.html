@@ -208,32 +208,16 @@
                     </div>
                 </div>
 
-                <!-- Budget category for 預算內 -->
+                <!-- 預算科目：手動輸入＋常用科目 -->
                 <div class="form-group" id="budgetCategoryGroup">
                     <label for="budgetCategory">預算科目</label>
-                    <select id="budgetCategory">
-                        <option value="">-- 請選擇一級科目 --</option>
-                    </select>
-                </div>
-                <div class="form-group" id="budgetSubCategoryGroup" style="display:none;">
-                    <label for="budgetSubCategory">二級科目</label>
-                    <select id="budgetSubCategory">
-                        <option value="">-- 請先選擇一級科目 --</option>
-                    </select>
-                </div>
-
-                <!-- Budget category for 代收代辦 -->
-                <div class="form-group" id="agencyCategoryGroup" style="display:none;">
-                    <label for="agencyCategory">一級科目</label>
-                    <select id="agencyCategory">
-                        <option value="">-- 請選擇一級科目 --</option>
-                    </select>
-                </div>
-                <div class="form-group" id="agencySubCategoryGroup" style="display:none;">
-                    <label for="agencySubCategory">二級科目</label>
-                    <select id="agencySubCategory">
-                        <option value="">-- 請先選擇一級科目 --</option>
-                    </select>
+                    <input type="text" id="budgetCategory" list="subjectList" placeholder="手動輸入科目，例：設備及投資-資訊軟硬體設備費" autocomplete="off">
+                    <datalist id="subjectList"></datalist>
+                    <div style="margin-top:6px;display:flex;gap:8px;">
+                        <button type="button" id="saveSubjectBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">★ 存為常用科目</button>
+                        <button type="button" id="deleteSubjectBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">刪除此常用科目</button>
+                    </div>
+                    <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">科目自己打，存為常用後下次點欄位就能選；常用科目存在這台電腦的瀏覽器裡。</p>
                 </div>
             </div>
         </section>
@@ -284,6 +268,6 @@
     <script src="js/pdf-parser.js?v=1.5.2"></script>
     <script src="js/excel-generator.js?v=1.5.2"></script>
     <script src="js/agency-items.js?v=1.5.0"></script>
-    <script src="js/app.js?v=1.5.3"></script>
+    <script src="js/app.js?v=1.5.4"></script>
 </body>
 </html>
