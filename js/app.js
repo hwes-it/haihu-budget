@@ -151,6 +151,62 @@ document.addEventListener('DOMContentLoaded', () => {
         renderPurposes();
         showToast('已刪除此常用用途說明', 'success');
     });
+    // 常用品項（含單價，存在這台電腦的瀏覽器）
+    const ITEM_KEY = 'haihu-budget-common-items';
+    function loadCommonItems() {
+        try { return JSON.parse(localStorage.getItem(ITEM_KEY)) || []; } catch { return []; }
+    }
+    function renderCommonItems() {
+        const sel = document.getElementById('commonItemSelect');
+        if (!sel) return;
+        const arr = loadCommonItems();
+        sel.innerHTML = arr.length
+            ? '<option value="">★ 選擇常用品項</option>' + arr.map((it, i) =>
+                `<option value="${i}">${escapeHtml(it.name)}${it.unitPrice ? `（單價 ${Number(it.unitPrice).toLocaleString()}）` : ''}</option>`).join('')
+            : '<option value="">★ 常用品項（尚未儲存）</option>';
+    }
+    renderCommonItems();
+    document.getElementById('saveCommonItemsBtn')?.addEventListener('click', () => {
+        const items = getItemsFromTable();
+        if (!items.length) { showToast('先輸入品項再存為常用', 'error'); return; }
+        const arr = loadCommonItems();
+        items.forEach(it => {
+            const found = arr.find(a => a.name === it.name);
+            if (found) found.unitPrice = it.unitPrice;
+            else arr.unshift({ name: it.name, unitPrice: it.unitPrice });
+        });
+        localStorage.setItem(ITEM_KEY, JSON.stringify(arr.slice(0, 100)));
+        renderCommonItems();
+        showToast(`已存 ${items.length} 筆常用品項`, 'success');
+    });
+    document.getElementById('addCommonItemBtn')?.addEventListener('click', () => {
+        const sel = document.getElementById('commonItemSelect');
+        const it = loadCommonItems()[Number(sel.value)];
+        if (!it) { showToast('先從下拉選一個常用品項', 'error'); return; }
+        const rows = parsedBody.querySelectorAll('tr');
+        const emptyRow = [...rows].find(tr => !tr.querySelector('[data-field="name"]').textContent.trim());
+        if (emptyRow) {
+            emptyRow.querySelector('[data-field="name"]').textContent = it.name;
+            emptyRow.querySelector('[data-field="quantity"]').textContent = 1;
+            emptyRow.querySelector('[data-field="unitPrice"]').textContent = it.unitPrice ? Number(it.unitPrice).toLocaleString() : '';
+            updateRowSubtotal(emptyRow);
+        } else {
+            if (rows.length >= 8) { showToast('最多只能填入 8 筆品項', 'error'); return; }
+            addItemRow({ name: it.name, quantity: 1, unitPrice: it.unitPrice, subtotal: it.unitPrice }, rows.length + 1);
+        }
+        updatePreview();
+        showToast(`已加入常用品項：${it.name}`, 'success');
+    });
+    document.getElementById('deleteCommonItemBtn')?.addEventListener('click', () => {
+        const sel = document.getElementById('commonItemSelect');
+        const arr = loadCommonItems();
+        const it = arr[Number(sel.value)];
+        if (!it) { showToast('先從下拉選一個常用品項', 'error'); return; }
+        arr.splice(Number(sel.value), 1);
+        localStorage.setItem(ITEM_KEY, JSON.stringify(arr));
+        renderCommonItems();
+        showToast(`已刪除常用品項：${it.name}`, 'success');
+    });
     document.getElementById('dateYear').addEventListener('input', updatePreview);
     document.getElementById('dateMonth').addEventListener('input', updatePreview);
     document.getElementById('dateDay').addEventListener('input', updatePreview);
