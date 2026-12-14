@@ -65,7 +65,7 @@
                 <label class="upload-btn" for="pdfInput">選擇檔案</label>
                 <input type="file" id="pdfInput" accept=".pdf" hidden>
                 <p class="upload-hint">支援廠商報價單 PDF 格式</p>
-                <p style="margin-top:14px;"><button type="button" id="manualModeBtn" class="btn btn-outline">✏️ 不上傳報價單，直接手動輸入品項</button></p>
+                <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" id="manualModeBtn" class="btn btn-outline">✏️ 不上傳報價單，直接手動輸入品項</button><button type="button" id="receiptModeBtn" class="btn btn-outline">🧾 領據（講師／社團老師鐘點費）</button></p>
             </div>
             <div class="file-info" id="fileInfo" style="display:none;">
                 <div class="file-info-content">
@@ -112,7 +112,7 @@
                         <tr>
                             <th class="col-seq">序</th>
                             <th class="col-name">品名及規格</th>
-                            <th class="col-qty">數量</th>
+                            <th class="col-qty" id="qtyHeader">數量</th>
                             <th class="col-price">單價</th>
                             <th class="col-subtotal">小計</th>
                             <th class="col-action">操作</th>
@@ -184,8 +184,8 @@
                     </div>
                     <div class="form-group">
                         <label for="purposeInput">用途說明 <span class="required">*</span></label>
-                        <input type="text" id="purposeInput" list="purposeList" placeholder="例：行政人員電腦備份移機專用快速開機硬碟" autocomplete="off">
-                        <datalist id="purposeList"></datalist>
+                        <input type="text" id="purposeInput" placeholder="例：行政人員電腦備份移機專用快速開機硬碟" autocomplete="off">
+                        <select id="purposeSelect" style="margin-top:6px;width:100%;"><option value="">★ 常用用途說明（尚未儲存）</option></select>
                         <div style="margin-top:6px;display:flex;gap:8px;">
                             <button type="button" id="savePurposeBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">★ 存為常用</button>
                             <button type="button" id="deletePurposeBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">刪除此常用</button>
@@ -210,11 +210,17 @@
                     </div>
                 </div>
 
+                <div class="form-group" id="payerGroup" style="display:none;">
+                    <label for="payerInput">付代墊人姓名（領據模式）</label>
+                    <input type="text" id="payerInput" placeholder="例：黃啟瑞" autocomplete="off">
+                    <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">會填入動支單「■付代墊人：姓名」，並記住下次自動帶入。</p>
+                </div>
+
                 <!-- 預算科目：手動輸入＋常用科目 -->
                 <div class="form-group" id="budgetCategoryGroup">
                     <label for="budgetCategory">預算科目</label>
-                    <input type="text" id="budgetCategory" list="subjectList" placeholder="手動輸入科目，例：設備及投資-資訊軟硬體設備費" autocomplete="off">
-                    <datalist id="subjectList"></datalist>
+                    <input type="text" id="budgetCategory" placeholder="手動輸入科目，例：設備及投資-資訊軟硬體設備費" autocomplete="off">
+                    <select id="subjectSelect" style="margin-top:6px;width:100%;"><option value="">★ 常用科目（尚未儲存）</option></select>
                     <div style="margin-top:6px;display:flex;gap:8px;">
                         <button type="button" id="saveSubjectBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">★ 存為常用科目</button>
                         <button type="button" id="deleteSubjectBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">刪除此常用科目</button>
@@ -268,9 +274,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/ai-parse.js?v=1"></script>
     <script src="js/pdf-parser.js?v=1.5.2"></script>
-    <script src="js/excel-generator.js?v=1.5.2"></script>
+    <script src="js/excel-generator.js?v=1.5.5"></script>
     <script src="js/agency-items.js?v=1.5.0"></script>
-    <script src="js/app.js?v=1.5.4"></script>
+    <script src="js/app.js?v=1.5.5"></script>
     <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
