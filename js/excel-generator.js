@@ -261,6 +261,12 @@ const ExcelGenerator = (() => {
         const subject = params.budgetSubCategory || params.budgetCategory;
         if (subject) xml = patchStr(xml, 'F8', subject);
         if (params.purpose) xml = patchStr(xml, 'D10', params.purpose);
+        if (params.receiptMode) {
+            // 領據（鐘點費）版：數量欄改「數時」、付款方式勾付代墊人
+            xml = patchStr(xml, 'H19', '數時');
+            xml = patchStr(xml, 'C14', '□付廠商');
+            xml = patchStr(xml, 'C16', '■付代墊人：' + (params.payerName || ''));
+        }
         zip.file('xl/worksheets/sheet1.xml', xml);
         return await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
     }

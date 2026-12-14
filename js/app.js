@@ -89,8 +89,12 @@ document.addEventListener('DOMContentLoaded', () => {
         resetAll();
     });
 
+    let receiptMode = false;
     // 手動輸入模式（不上傳報價單）
     document.getElementById('manualModeBtn')?.addEventListener('click', () => {
+        receiptMode = false;
+        document.getElementById('qtyHeader').textContent = '數量';
+        document.getElementById('payerGroup').style.display = 'none';
         parsedData = { vendorName: '', quoteDate: '', totalAmount: 0, items: [] };
         displayParsedData(parsedData);
         showSteps();
@@ -98,6 +102,27 @@ document.addEventListener('DOMContentLoaded', () => {
         addItemRow({ name: '', quantity: 0, unitPrice: 0, subtotal: 0 }, 1);
         updatePreview();
         showToast('手動輸入模式：直接填品名、數量、單價', 'success');
+    });
+
+    // 領據模式（講師／社團老師鐘點費）：科目 285、數時、付代墊人
+    document.getElementById('receiptModeBtn')?.addEventListener('click', () => {
+        receiptMode = true;
+        parsedData = { vendorName: '', quoteDate: '', totalAmount: 0, items: [] };
+        displayParsedData(parsedData);
+        showSteps();
+        updateCategorySelects();
+        document.getElementById('qtyHeader').textContent = '數時';
+        document.getElementById('payerGroup').style.display = 'block';
+        const payer = document.getElementById('payerInput');
+        payer.value = localStorage.getItem('haihu-budget-payer') || '';
+        document.getElementById('budgetCategory').value = '285';
+        purposeInput.placeholder = '例：B3數位教學指引培力工作坊講師費。';
+        addItemRow({ name: '研習講師費', quantity: 0, unitPrice: 0, subtotal: 0 }, 1);
+        updatePreview();
+        showToast('領據模式：填時數與每小時單價，科目已預填 285', 'success');
+    });
+    document.getElementById('payerInput')?.addEventListener('input', (e) => {
+        localStorage.setItem('haihu-budget-payer', e.target.value.trim());
     });
 
     // 新增品項
@@ -133,10 +158,18 @@ document.addEventListener('DOMContentLoaded', () => {
         try { return JSON.parse(localStorage.getItem(PURPOSE_KEY)) || []; } catch { return []; }
     }
     function renderPurposes() {
-        const list = document.getElementById('purposeList');
-        if (list) list.innerHTML = loadPurposes().map(p => `<option value="${p.replace(/"/g, '&quot;')}"></option>`).join('');
+        const sel = document.getElementById('purposeSelect');
+        if (!sel) return;
+        const arr = loadPurposes();
+        sel.innerHTML = arr.length
+            ? '<option value="">★ 選擇常用用途說明</option>' + arr.map((p, i) => `<option value="${i}">${escapeHtml(p)}</option>`).join('')
+            : '<option value="">★ 常用用途說明（尚未儲存）</option>';
     }
     renderPurposes();
+    document.getElementById('purposeSelect')?.addEventListener('change', (e) => {
+        const v = loadPurposes()[Number(e.target.value)];
+        if (v) { purposeInput.value = v; updatePreview(); }
+    });
     document.getElementById('savePurposeBtn')?.addEventListener('click', () => {
         const v = purposeInput.value.trim();
         if (!v) { showToast('先輸入用途說明再存為常用', 'error'); return; }
@@ -217,10 +250,18 @@ document.addEventListener('DOMContentLoaded', () => {
         try { return JSON.parse(localStorage.getItem(SUBJECT_KEY)) || []; } catch { return []; }
     }
     function renderSubjects() {
-        const list = document.getElementById('subjectList');
-        if (list) list.innerHTML = loadSubjects().map(v => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+        const sel = document.getElementById('subjectSelect');
+        if (!sel) return;
+        const arr = loadSubjects();
+        sel.innerHTML = arr.length
+            ? '<option value="">★ 選擇常用科目</option>' + arr.map((v, i) => `<option value="${i}">${escapeHtml(v)}</option>`).join('')
+            : '<option value="">★ 常用科目（尚未儲存）</option>';
     }
     renderSubjects();
+    document.getElementById('subjectSelect')?.addEventListener('change', (e) => {
+        const v = loadSubjects()[Number(e.target.value)];
+        if (v) { subjectInput.value = v; updatePreview(); saveSettings(); }
+    });
     subjectInput.addEventListener('input', () => { updatePreview(); saveSettings(); });
     document.getElementById('saveSubjectBtn')?.addEventListener('click', () => {
         const v = subjectInput.value.trim();
@@ -554,14 +595,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 month: month,
                 day: day,
                 budgetCategory: budgetCat,
-                budgetSubCategory: budgetSub
+                budgetSubCategory: budgetSub,
+                receiptMode: receiptMode,
+                payerName: document.getElementById('payerInput')?.value.trim() || ''
             });
 
             const dateStr = `${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
             // 檔名含用途說明，例如：高年級電腦主機汰舊替換新(動支及黏存單_預算內)_1150616.xlsx
             // 過濾檔名不合法字元（\ / : * ? " < > |）避免下載失敗
             const safePurpose = purpose.replace(/[\\/:*?"<>|]/g, '').trim();
-            const filename = `${safePurpose}(動支及黏存單_${type})_${dateStr}.xlsx`;
+            const filename = `${safePurpose}(${receiptMode ? '領據動支及黏存單' : '動支及黏存單'}_${type})_${dateStr}.xlsx`;
             ExcelGenerator.downloadFile(data, filename);
 
             hideLoading();
