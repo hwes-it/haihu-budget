@@ -268,6 +268,29 @@ const ExcelGenerator = (() => {
             xml = patchStr(xml, 'C16', '■付代墊人：' + (params.payerName || ''));
         }
         zip.file('xl/worksheets/sheet1.xml', xml);
+        // 支出科目分攤表（sheet2）：有填分攤列才寫入，否則保持空白範本
+        const splitRows = (params.splitRows || []).filter(r => r && (r.plan || r.subject || r.amount));
+        if (splitRows.length && zip.file('xl/worksheets/sheet2.xml')) {
+            let sxml = await zip.file('xl/worksheets/sheet2.xml').async('string');
+            const total = splitRows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+            for (const r0 of [1, 22]) {
+                sxml = patchStr(sxml, `A${r0 + 2}`, `${params.year} 年 ${params.month} 月 ${params.day} 日`);
+                sxml = patchStr(sxml, `A${r0 + 3}`, `所屬年度月份：${params.year} 年度　${params.month} 月份`);
+                sxml = patchStr(sxml, `F${r0 + 3}`, `總金額：${total.toLocaleString()}元`);
+                splitRows.slice(0, 8).forEach((r, i) => {
+                    const row = r0 + 5 + i;
+                    sxml = patchStr(sxml, `A${row}`, r.code || '');
+                    sxml = patchStr(sxml, `B${row}`, r.plan || '');
+                    sxml = patchStr(sxml, `D${row}`, r.subject || '');
+                    sxml = patchNum(sxml, `F${row}`, Number(r.amount) || 0);
+                    sxml = patchStr(sxml, `G${row}`, r.desc || '');
+                    sxml = patchStr(sxml, `H${row}`, r.note || '');
+                });
+                for (let i = splitRows.length; i < 8; i++) sxml = clearNum(sxml, `F${r0 + 5 + i}`);
+                sxml = patchNum(sxml, `F${r0 + 13}`, total);
+            }
+            zip.file('xl/worksheets/sheet2.xml', sxml);
+        }
         return await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
     }
 

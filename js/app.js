@@ -277,6 +277,91 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast('已刪除此常用科目', 'success');
     });
 
+    // 支出科目分攤表（欄位與常用組合存在這台電腦的瀏覽器）
+    const SPLIT_KEY = 'haihu-budget-split-rows';
+    const SPLIT_COMMON_KEY = 'haihu-budget-split-common';
+    const splitBody = document.getElementById('splitBody');
+    function addSplitRow(r = {}) {
+        if (!splitBody || splitBody.rows.length >= 8) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = ['code','plan','subject','amount','desc','note'].map(f =>
+            `<td><input data-split="${f}" value="${escapeHtml(r[f] ?? '')}" style="width:100%;box-sizing:border-box;" ${f==='amount'?'inputmode="numeric"':''}></td>`).join('')
+            + '<td><button type="button" class="btn btn-outline" data-split-del style="padding:2px 8px;">✕</button></td>';
+        tr.querySelector('[data-split-del]').addEventListener('click', () => { tr.remove(); saveSplitRows(); });
+        tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', saveSplitRows));
+        splitBody.appendChild(tr);
+    }
+    function getSplitRows() {
+        if (!splitBody) return [];
+        return [...splitBody.rows].map(tr => {
+            const o = {};
+            tr.querySelectorAll('[data-split]').forEach(inp => o[inp.dataset.split] = inp.value.trim());
+            o.amount = Number(String(o.amount).replace(/,/g, '')) || 0;
+            return o;
+        }).filter(r => r.code || r.plan || r.subject || r.amount);
+    }
+    function saveSplitRows() {
+        localStorage.setItem(SPLIT_KEY, JSON.stringify(getSplitRows()));
+        const total = getSplitRows().reduce((s, r) => s + r.amount, 0);
+        const itemsTotal = getItemsFromTable().reduce((s, it) => s + (Number(it.quantity)||0) * (Number(it.unitPrice)||0), 0);
+        const info = document.getElementById('splitTotalInfo');
+        if (info) info.textContent = `分攤合計 ${total.toLocaleString()} 元／品項總金額 ${itemsTotal.toLocaleString()} 元` + (total === itemsTotal && total > 0 ? ' ✓ 相符' : '（不相符請檢查）');
+    }
+    function loadSplitCommon() {
+        try { return JSON.parse(localStorage.getItem(SPLIT_COMMON_KEY)) || []; } catch { return []; }
+    }
+    function renderSplitCommon() {
+        const sel = document.getElementById('splitCommonSelect');
+        if (!sel) return;
+        const arr = loadSplitCommon();
+        sel.innerHTML = arr.length
+            ? '<option value="">★ 選擇常用分攤組合</option>' + arr.map((c, i) => `<option value="${i}">${escapeHtml(c.name)}</option>`).join('')
+            : '<option value="">★ 常用分攤組合（尚未儲存）</option>';
+    }
+    document.getElementById('splitToggle')?.addEventListener('change', (e) => {
+        document.getElementById('splitArea').style.display = e.target.checked ? '' : 'none';
+        localStorage.setItem('haihu-budget-split-on', e.target.checked ? '1' : '');
+        if (e.target.checked && splitBody && !splitBody.rows.length) {
+            let saved = [];
+            try { saved = JSON.parse(localStorage.getItem(SPLIT_KEY)) || []; } catch {}
+            (saved.length ? saved : [{}, {}]).forEach(addSplitRow);
+            saveSplitRows();
+        }
+    });
+    document.getElementById('splitAddRowBtn')?.addEventListener('click', () => addSplitRow());
+    document.getElementById('splitSaveCommonBtn')?.addEventListener('click', () => {
+        const rows = getSplitRows();
+        if (!rows.length) { showToast('先填分攤列再存常用', 'error'); return; }
+        const name = rows.map(r => r.subject || r.plan).filter(Boolean).join('＋') || '分攤組合';
+        const arr = loadSplitCommon().filter(c => c.name !== name);
+        arr.unshift({ name, rows: rows.map(r => ({ ...r, amount: '' })) });
+        localStorage.setItem(SPLIT_COMMON_KEY, JSON.stringify(arr.slice(0, 30)));
+        renderSplitCommon();
+        showToast('已存為常用分攤組合（金額下次再填）', 'success');
+    });
+    document.getElementById('splitLoadCommonBtn')?.addEventListener('click', () => {
+        const sel = document.getElementById('splitCommonSelect');
+        const c = loadSplitCommon()[Number(sel.value)];
+        if (!c) { showToast('先選一個常用組合', 'error'); return; }
+        splitBody.innerHTML = '';
+        c.rows.forEach(addSplitRow);
+        saveSplitRows();
+    });
+    document.getElementById('splitDeleteCommonBtn')?.addEventListener('click', () => {
+        const sel = document.getElementById('splitCommonSelect');
+        const arr = loadSplitCommon();
+        if (!arr[Number(sel.value)]) { showToast('先選一個常用組合', 'error'); return; }
+        arr.splice(Number(sel.value), 1);
+        localStorage.setItem(SPLIT_COMMON_KEY, JSON.stringify(arr));
+        renderSplitCommon();
+        showToast('已刪除常用組合', 'success');
+    });
+    renderSplitCommon();
+    if (localStorage.getItem('haihu-budget-split-on')) {
+        const t = document.getElementById('splitToggle');
+        if (t) { t.checked = true; t.dispatchEvent(new Event('change')); }
+    }
+
     // ===== 核心函式 =====
 
     async function handleFile(file) {
@@ -597,7 +682,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 budgetCategory: budgetCat,
                 budgetSubCategory: budgetSub,
                 receiptMode: receiptMode,
-                payerName: document.getElementById('payerInput')?.value.trim() || ''
+                payerName: document.getElementById('payerInput')?.value.trim() || '',
+                splitRows: document.getElementById('splitToggle')?.checked ? getSplitRows() : []
             });
 
             const dateStr = `${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
