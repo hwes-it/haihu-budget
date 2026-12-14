@@ -227,6 +227,28 @@
                     </div>
                     <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">科目自己打，存為常用後下次點欄位就能選；常用科目存在這台電腦的瀏覽器裡。</p>
                 </div>
+
+                <!-- 支出科目分攤表 -->
+                <div class="form-group">
+                    <label><input type="checkbox" id="splitToggle"> 需要支出科目分攤表（預算不夠、由其他專戶支應時）</label>
+                    <div id="splitArea" style="display:none;margin-top:8px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                            <select id="splitCommonSelect"><option value="">★ 常用分攤組合（尚未儲存）</option></select>
+                            <button type="button" id="splitLoadCommonBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">載入常用組合</button>
+                            <button type="button" id="splitSaveCommonBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">★ 存目前組合為常用</button>
+                            <button type="button" id="splitDeleteCommonBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">刪除選取常用</button>
+                        </div>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+                            <thead><tr><th>科目編號</th><th>計畫名稱</th><th>用途別科目名稱</th><th>金額</th><th>說明</th><th>備註</th><th></th></tr></thead>
+                            <tbody id="splitBody"></tbody>
+                        </table>
+                        <div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <button type="button" id="splitAddRowBtn" class="btn btn-outline" style="padding:4px 10px;font-size:0.85rem;">＋ 新增一列</button>
+                            <span id="splitTotalInfo"></span>
+                        </div>
+                        <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">分攤合計要等於品項總金額；產出的 Excel 第二張工作表就是分攤表（正本＋影本、含切割線）。所有欄位與常用組合都存在這台電腦的瀏覽器，下次自動帶入。</p>
+                    </div>
+                </div>
             </div>
         </section>
 
