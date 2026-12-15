@@ -136,7 +136,7 @@
                 <button class="btn btn-outline" id="saveCommonItemsBtn" type="button">★ 存目前品項為常用</button>
                 <button class="btn btn-outline" id="deleteCommonItemBtn" type="button">刪除選取常用</button>
             </div>
-            <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">常用品項（含單價）存在這台電腦的瀏覽器裡，每位老師各自存自己的；下次從下拉選取按「從常用加入」，數量預設 1，可再修改。</p>
+            <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">常用品項（含單價）存在這台電腦的瀏覽器裡，每位老師各自存自己的；下次從下拉選取按「從常用加入」，數量預設 1，可再修改；數量填「一式」時總價就是單價。</p>
             <div class="warning-box" id="overLimitWarning" style="display:none;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
@@ -235,6 +235,7 @@
                         <input id="salTitle" value="桃園市海湖國小約僱人員薪資印領清冊" placeholder="清冊抬頭 例：桃園市海湖國小年終獎金印領清冊">
                         <input id="salName" placeholder="約僱人員姓名">
                         <input id="salPeriod" placeholder="起迄日期 例：115/10/1-10/31">
+                        <select id="salMonth"><option value="">選擇月份（自動帶起訖）</option></select>
                         <input id="salPoint" placeholder="薪點" inputmode="numeric">
                         <input id="salGross" placeholder="應領薪資" inputmode="numeric">
                         <input id="salSelfHealth" placeholder="自付健保" inputmode="numeric">
