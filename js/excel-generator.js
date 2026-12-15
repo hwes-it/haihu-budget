@@ -261,6 +261,12 @@ const ExcelGenerator = (() => {
         const subject = params.budgetSubCategory || params.budgetCategory;
         if (subject) xml = patchStr(xml, 'F8', subject);
         if (params.purpose) xml = patchStr(xml, 'D10', params.purpose);
+        // 支付對象選擇
+        const payee = params.receiptMode ? 'payer' : (params.payeeType || 'vendor');
+        xml = patchStr(xml, 'C14', (payee === 'vendor' ? '■' : '□') + '付廠商');
+        xml = patchStr(xml, 'C15', (payee === 'petty' ? '■' : '□') + '零用金支付');
+        xml = patchStr(xml, 'C16', (payee === 'payer' ? '■' : '□') + '付代墊人：' + (payee === 'payer' ? (params.payerName || params.payeeName || '') : ''));
+        xml = patchStr(xml, 'C17', (payee === 'other' ? '■' : '□') + '其他：' + (payee === 'other' ? (params.payeeName || '') : '______________'));
         if (params.receiptMode) {
             // 領據（鐘點費）版：數量欄改「數時」、付款方式勾付代墊人
             xml = patchStr(xml, 'H19', '數時');
@@ -290,6 +296,23 @@ const ExcelGenerator = (() => {
                 sxml = patchNum(sxml, `F${r0 + 13}`, total);
             }
             zip.file('xl/worksheets/sheet2.xml', sxml);
+        }
+        // 薪資印領清冊（sheet3）
+        if (params.salary && zip.file('xl/worksheets/sheet3.xml')) {
+            let sxml = await zip.file('xl/worksheets/sheet3.xml').async('string');
+            const s = params.salary;
+            const n = v => Number(String(v || '').replace(/,/g, '')) || 0;
+            const gross = n(s.salGross);
+            const self = n(s.salSelfHealth) + n(s.salSelfLabor) + n(s.salSelfPension);
+            const org = n(s.salOrgHealth) + n(s.salOrgLabor) + n(s.salOrgPension);
+            sxml = patchStr(sxml, 'A1', `桃園市海湖國小 ${params.year}年${params.month}月份約僱人員薪資印領清冊`);
+            sxml = patchStr(sxml, 'A3', s.salName || '');
+            sxml = patchStr(sxml, 'B3', s.salPeriod || '');
+            sxml = patchStr(sxml, 'C3', s.salPoint || '');
+            const vals = { D3: gross, E3: gross - self, F3: n(s.salSelfHealth), G3: n(s.salSelfLabor), H3: n(s.salSelfPension), I3: self, J3: n(s.salOrgHealth), K3: n(s.salOrgLabor), L3: n(s.salOrgPension), M3: org };
+            for (const [cell, v] of Object.entries(vals)) sxml = patchNum(sxml, cell, v);
+            sxml = patchStr(sxml, 'A7', `動支總額：${(gross + org).toLocaleString()} 元（應領薪資＋機關補助合計）`);
+            zip.file('xl/worksheets/sheet3.xml', sxml);
         }
         return await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
     }

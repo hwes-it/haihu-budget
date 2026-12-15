@@ -121,6 +121,49 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePreview();
         showToast('領據模式：填時數與每小時單價，科目已預填 285', 'success');
     });
+    // 薪資模式（約僱人員）：科目 122、用途自動、品項自動、清冊存本機
+    let salaryMode = false;
+    const SAL_FIELDS = ['salName','salPeriod','salPoint','salGross','salSelfHealth','salSelfLabor','salSelfPension','salOrgHealth','salOrgLabor','salOrgPension'];
+    function salNum(id) { return Number(String(document.getElementById(id)?.value || '').replace(/,/g, '')) || 0; }
+    function updateSalary() {
+        const gross = salNum('salGross');
+        const self = salNum('salSelfHealth') + salNum('salSelfLabor') + salNum('salSelfPension');
+        const org = salNum('salOrgHealth') + salNum('salOrgLabor') + salNum('salOrgPension');
+        const net = gross - self, total = gross + org;
+        const info = document.getElementById('salaryInfo');
+        if (info) info.textContent = `自付合計 ${self.toLocaleString()}／實領 ${net.toLocaleString()}／機關補助合計 ${org.toLocaleString()}／動支總額 ${total.toLocaleString()} 元`;
+        const data = {}; SAL_FIELDS.forEach(id => data[id] = document.getElementById(id)?.value || '');
+        localStorage.setItem('haihu-budget-salary', JSON.stringify(data));
+        const row = parsedBody.querySelector('tr');
+        if (row && salaryMode) {
+            const month = parseInt(document.getElementById('dateMonth').value, 10) || '';
+            row.querySelector('[data-field="name"]').textContent = `約僱人員${month}月薪資`;
+            row.querySelector('[data-field="quantity"]').textContent = 1;
+            row.querySelector('[data-field="unitPrice"]').textContent = total ? total.toLocaleString() : '';
+            updateRowSubtotal(row);
+        }
+        updatePreview();
+    }
+    SAL_FIELDS.forEach(id => document.getElementById(id)?.addEventListener('input', updateSalary));
+    document.getElementById('salaryModeBtn')?.addEventListener('click', () => {
+        salaryMode = true; receiptMode = false;
+        parsedData = { vendorName: '', quoteDate: '', totalAmount: 0, items: [] };
+        displayParsedData(parsedData); showSteps(); updateCategorySelects();
+        document.getElementById('salaryGroup').style.display = 'block';
+        document.getElementById('payerGroup').style.display = 'none';
+        document.getElementById('budgetCategory').value = '122充實行政人力經費';
+        const month = parseInt(document.getElementById('dateMonth').value, 10) || '';
+        purposeInput.value = `約僱人員${month}月薪資`;
+        document.getElementById('payeeType').value = 'other';
+        try {
+            const saved = JSON.parse(localStorage.getItem('haihu-budget-salary')) || {};
+            SAL_FIELDS.forEach(id => { if (saved[id]) document.getElementById(id).value = saved[id]; });
+        } catch {}
+        document.getElementById('payeeName').value = document.getElementById('salName').value || '';
+        addItemRow({ name: `約僱人員${month}月薪資`, quantity: 1, unitPrice: 0, subtotal: 0 }, 1);
+        updateSalary();
+        showToast('薪資模式：填應領與保險金額，實領與總額自動算', 'success');
+    });
     document.getElementById('payerInput')?.addEventListener('input', (e) => {
         localStorage.setItem('haihu-budget-payer', e.target.value.trim());
     });
@@ -683,7 +726,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 budgetSubCategory: budgetSub,
                 receiptMode: receiptMode,
                 payerName: document.getElementById('payerInput')?.value.trim() || '',
-                splitRows: document.getElementById('splitToggle')?.checked ? getSplitRows() : []
+                splitRows: document.getElementById('splitToggle')?.checked ? getSplitRows() : [],
+                payeeType: document.getElementById('payeeType')?.value || 'vendor',
+                payeeName: document.getElementById('payeeName')?.value.trim() || '',
+                salary: salaryMode ? Object.fromEntries(SAL_FIELDS.map(id => [id, document.getElementById(id)?.value.trim() || ''])) : null
             });
 
             const dateStr = `${year}${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
