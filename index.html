@@ -65,7 +65,7 @@
                 <label class="upload-btn" for="pdfInput">選擇檔案</label>
                 <input type="file" id="pdfInput" accept=".pdf" hidden>
                 <p class="upload-hint">支援廠商報價單 PDF 格式</p>
-                <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" id="manualModeBtn" class="btn btn-outline">✏️ 不上傳報價單，直接手動輸入品項</button><button type="button" id="receiptModeBtn" class="btn btn-outline">🧾 領據（講師／社團老師鐘點費）</button></p>
+                <p style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" id="manualModeBtn" class="btn btn-outline">✏️ 不上傳報價單，直接手動輸入品項</button><button type="button" id="receiptModeBtn" class="btn btn-outline">🧾 領據（講師／社團老師鐘點費）</button><button type="button" id="salaryModeBtn" class="btn btn-outline">💰 薪資動支單（約僱人員）</button></p>
             </div>
             <div class="file-info" id="fileInfo" style="display:none;">
                 <div class="file-info-content">
@@ -214,6 +214,37 @@
                     <label for="payerInput">付代墊人姓名（領據模式）</label>
                     <input type="text" id="payerInput" placeholder="例：黃啟瑞" autocomplete="off">
                     <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">會填入動支單「■付代墊人：姓名」，並記住下次自動帶入。</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="payeeType">支付對象</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <select id="payeeType">
+                            <option value="vendor">付廠商</option>
+                            <option value="petty">零用金支付</option>
+                            <option value="payer">付代墊人</option>
+                            <option value="other">其他（受款人）</option>
+                        </select>
+                        <input type="text" id="payeeName" placeholder="支付對象姓名／名稱（付廠商可免填）" autocomplete="off" style="flex:1;min-width:200px;">
+                    </div>
+                </div>
+
+                <div class="form-group" id="salaryGroup" style="display:none;">
+                    <label>薪資印領清冊（黏貼在動支單後面）</label>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+                        <input id="salName" placeholder="約僱人員姓名">
+                        <input id="salPeriod" placeholder="起迄日期 例：115/10/1-10/31">
+                        <input id="salPoint" placeholder="薪點" inputmode="numeric">
+                        <input id="salGross" placeholder="應領薪資" inputmode="numeric">
+                        <input id="salSelfHealth" placeholder="自付健保" inputmode="numeric">
+                        <input id="salSelfLabor" placeholder="自付勞保" inputmode="numeric">
+                        <input id="salSelfPension" placeholder="自付勞退" inputmode="numeric">
+                        <input id="salOrgHealth" placeholder="機關健保" inputmode="numeric">
+                        <input id="salOrgLabor" placeholder="機關勞保" inputmode="numeric">
+                        <input id="salOrgPension" placeholder="機關勞退" inputmode="numeric">
+                    </div>
+                    <p id="salaryInfo" style="margin:6px 0 0;font-size:0.9rem;"></p>
+                    <p style="margin:6px 0 0;font-size:0.85rem;opacity:0.75;">實領＝應領－自付合計；動支總額＝應領＋機關補助合計，品項會自動帶入。欄位存在這台電腦，下個月自動帶入改月份即可。</p>
                 </div>
 
                 <!-- 預算科目：手動輸入＋常用科目 -->
