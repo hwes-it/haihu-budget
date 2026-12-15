@@ -282,10 +282,12 @@ const ExcelGenerator = (() => {
             const org = n(s.salOrgHealth) + n(s.salOrgLabor) + n(s.salOrgPension);
             const roster = [
                 `桃園市海湖國小 ${params.year}年${params.month}月份約僱人員薪資印領清冊`,
-                `約僱人員：${s.salName || ''}　起迄日期：${s.salPeriod || ''}　薪點：${s.salPoint || ''}`,
-                `應領薪資：${gross.toLocaleString()}　實領金額：${(gross - self).toLocaleString()}`,
-                `自付額：健保 ${n(s.salSelfHealth).toLocaleString()}／勞保 ${n(s.salSelfLabor).toLocaleString()}／勞退 ${n(s.salSelfPension).toLocaleString()}／合計 ${self.toLocaleString()}`,
-                `機關補助：健保 ${n(s.salOrgHealth).toLocaleString()}／勞保 ${n(s.salOrgLabor).toLocaleString()}／勞退 ${n(s.salOrgPension).toLocaleString()}／合計 ${org.toLocaleString()}`,
+                '約僱人員｜起迄日期｜薪點｜應領薪資｜實領金額',
+                `${s.salName || ''}｜${s.salPeriod || ''}｜${s.salPoint || ''}｜${gross.toLocaleString()}｜${(gross - self).toLocaleString()}`,
+                '自付額：健保｜勞保｜勞退｜合計',
+                `${n(s.salSelfHealth).toLocaleString()}｜${n(s.salSelfLabor).toLocaleString()}｜${n(s.salSelfPension).toLocaleString()}｜${self.toLocaleString()}`,
+                '機關補助：健保｜勞保｜勞退｜合計',
+                `${n(s.salOrgHealth).toLocaleString()}｜${n(s.salOrgLabor).toLocaleString()}｜${n(s.salOrgPension).toLocaleString()}｜${org.toLocaleString()}`,
                 `動支總額：${(gross + org).toLocaleString()} 元`
             ].join('\n');
             xml = patchStr(xml, 'T20', roster);
