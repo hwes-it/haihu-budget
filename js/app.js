@@ -155,10 +155,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const month = parseInt(document.getElementById('dateMonth').value, 10) || '';
         purposeInput.value = `約僱人員${month}月薪資`;
         document.getElementById('payeeType').value = 'other';
+        const defaults = { salName: '黃啟瑞', salPoint: '310', salGross: '45121', salSelfHealth: '2130', salSelfLabor: '1191', salOrgHealth: '2216', salOrgLabor: '4223', salOrgPension: '2748' };
         try {
             const saved = JSON.parse(localStorage.getItem('haihu-budget-salary')) || {};
-            SAL_FIELDS.forEach(id => { if (saved[id]) document.getElementById(id).value = saved[id]; });
-        } catch {}
+            SAL_FIELDS.forEach(id => { document.getElementById(id).value = saved[id] || defaults[id] || document.getElementById(id).value; });
+        } catch { SAL_FIELDS.forEach(id => { if (defaults[id]) document.getElementById(id).value = defaults[id]; }); }
+        const salMonth = document.getElementById('salMonth');
+        if (salMonth && salMonth.options.length <= 1) {
+            for (let m = 1; m <= 12; m++) { const o = document.createElement('option'); o.value = m; o.textContent = m + '月'; salMonth.appendChild(o); }
+        }
+        if (salMonth) {
+            salMonth.value = month || '';
+            const setPeriod = () => {
+                const m = parseInt(salMonth.value, 10); if (!m) return;
+                const y = parseInt(document.getElementById('dateYear').value, 10) || 115;
+                const last = new Date(y + 1911, m, 0).getDate();
+                document.getElementById('salPeriod').value = `${y}/${m}/1-${y}/${m}/${last}`;
+                document.getElementById('dateMonth').value = m;
+                purposeInput.value = `約僱人員${m}月薪資`;
+                updateSalary();
+            };
+            salMonth.onchange = setPeriod; setPeriod();
+        }
         document.getElementById('payeeName').value = document.getElementById('salName').value || '';
         addItemRow({ name: `約僱人員${month}月薪資`, quantity: 1, unitPrice: 0, subtotal: 0 }, 1);
         updateSalary();
@@ -520,7 +538,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateRowSubtotal(tr) {
-        const qty = parseNumber(tr.querySelector('[data-field="quantity"]').textContent);
+        const qtyText = tr.querySelector('[data-field="quantity"]').textContent.trim();
+        const qty = qtyText.includes('一式') ? 1 : parseNumber(qtyText);
         const price = parseNumber(tr.querySelector('[data-field="unitPrice"]').textContent);
         const subtotal = Math.round(qty * price);
         tr.querySelector('.col-subtotal').textContent = subtotal ? subtotal.toLocaleString() : '';
@@ -538,14 +557,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const items = [];
         rows.forEach(tr => {
             const name = tr.querySelector('[data-field="name"]').textContent.trim();
-            const qty = parseNumber(tr.querySelector('[data-field="quantity"]').textContent);
+            const qtyText = tr.querySelector('[data-field="quantity"]').textContent.trim();
+            const qty = qtyText.includes('一式') ? '一式' : parseNumber(qtyText);
             const price = parseNumber(tr.querySelector('[data-field="unitPrice"]').textContent);
             if (name) {
                 items.push({
                     name: name,
                     quantity: qty,
                     unitPrice: price,
-                    subtotal: Math.round(qty * price)
+                    subtotal: Math.round((qty === '一式' ? 1 : qty) * price)
                 });
             }
         });

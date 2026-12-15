@@ -247,7 +247,7 @@ const ExcelGenerator = (() => {
         items.forEach((item, i) => {
             const row = ITEM_ROWS_H[i];
             if (item.name) xml = patchStr(xml, `C${row}`, item.name);
-            if (item.quantity) xml = patchNum(xml, `H${row}`, Number(item.quantity));
+            if (item.quantity === '一式') xml = patchStr(xml, `H${row}`, '一式'); else if (item.quantity) xml = patchNum(xml, `H${row}`, Number(item.quantity));
             if (item.unitPrice) xml = patchNum(xml, `I${row}`, Number(item.unitPrice));
         });
         if (params.unit) xml = patchStr(xml, 'A3', '單位別：' + params.unit.trim());
