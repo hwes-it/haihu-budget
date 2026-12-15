@@ -500,7 +500,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tr.innerHTML = `
             <td class="col-seq">${seq}</td>
             <td class="col-name" contenteditable="true" data-field="name">${escapeHtml(item.name)}</td>
-            <td class="col-qty" contenteditable="true" data-field="quantity">${item.quantity || ''}</td>
+            <td class="col-qty"><span contenteditable="true" data-field="quantity">${item.quantity || ''}</span> <button type="button" class="btn-yishi" title="數量改一式">一式</button></td>
             <td class="col-price" contenteditable="true" data-field="unitPrice">${item.unitPrice ? item.unitPrice.toLocaleString() : ''}</td>
             <td class="col-subtotal">${item.subtotal ? item.subtotal.toLocaleString() : ''}</td>
             <td class="col-action">
@@ -512,6 +512,10 @@ document.addEventListener('DOMContentLoaded', () => {
             </td>
         `;
 
+        tr.querySelector('.btn-yishi').addEventListener('click', () => {
+            tr.querySelector('[data-field="quantity"]').textContent = '一式';
+            updateRowSubtotal(tr); updatePreview();
+        });
         // 刪除按鈕
         tr.querySelector('.btn-delete-row').addEventListener('click', () => {
             tr.remove();
