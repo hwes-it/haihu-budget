@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // 薪資模式（約僱人員）：科目 122、用途自動、品項自動、清冊存本機
     let salaryMode = false;
-    const SAL_FIELDS = ['salName','salPeriod','salPoint','salGross','salSelfHealth','salSelfLabor','salSelfPension','salOrgHealth','salOrgLabor','salOrgPension'];
+    const SAL_FIELDS = ['salTitle','salName','salPeriod','salPoint','salGross','salSelfHealth','salSelfLabor','salSelfPension','salOrgHealth','salOrgLabor','salOrgPension'];
     function salNum(id) { return Number(String(document.getElementById(id)?.value || '').replace(/,/g, '')) || 0; }
     function updateSalary() {
         const gross = salNum('salGross');

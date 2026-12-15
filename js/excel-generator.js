@@ -281,7 +281,7 @@ const ExcelGenerator = (() => {
             const self = n(s.salSelfHealth) + n(s.salSelfLabor) + n(s.salSelfPension);
             const org = n(s.salOrgHealth) + n(s.salOrgLabor) + n(s.salOrgPension);
             const roster = [
-                `桃園市海湖國小 ${params.year}年${params.month}月份約僱人員薪資印領清冊`,
+                `桃園市海湖國小 ${params.year}年${params.month}月份${s.salTitle || '約僱人員薪資印領清冊'}`,
                 '約僱人員｜起迄日期｜薪點｜應領薪資｜實領金額',
                 `${s.salName || ''}｜${s.salPeriod || ''}｜${s.salPoint || ''}｜${gross.toLocaleString()}｜${(gross - self).toLocaleString()}`,
                 '自付額：健保｜勞保｜勞退｜合計',
@@ -324,7 +324,7 @@ const ExcelGenerator = (() => {
             const gross = n(s.salGross);
             const self = n(s.salSelfHealth) + n(s.salSelfLabor) + n(s.salSelfPension);
             const org = n(s.salOrgHealth) + n(s.salOrgLabor) + n(s.salOrgPension);
-            sxml = patchStr(sxml, 'A1', `桃園市海湖國小 ${params.year}年${params.month}月份約僱人員薪資印領清冊`);
+            sxml = patchStr(sxml, 'A1', `桃園市海湖國小 ${params.year}年${params.month}月份${s.salTitle || '約僱人員薪資印領清冊'}`);
             sxml = patchStr(sxml, 'A3', s.salName || '');
             sxml = patchStr(sxml, 'B3', s.salPeriod || '');
             sxml = patchStr(sxml, 'C3', s.salPoint || '');
