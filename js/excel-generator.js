@@ -266,7 +266,7 @@ const ExcelGenerator = (() => {
         xml = patchStr(xml, 'C14', (payee === 'vendor' ? '■' : '□') + '付廠商');
         xml = patchStr(xml, 'C15', (payee === 'petty' ? '■' : '□') + '零用金支付');
         xml = patchStr(xml, 'C16', (payee === 'payer' ? '■' : '□') + '付代墊人：' + (payee === 'payer' ? (params.payerName || params.payeeName || '') : ''));
-        xml = patchStr(xml, 'C17', (payee === 'other' ? '■' : '□') + '其他：' + (payee === 'other' ? (params.payeeName || '') : '______________'));
+        xml = patchStr(xml, 'C17', ((payee === 'other' || payee === 'salaryAccount') ? '■' : '□') + '其他：' + (payee === 'other' ? (params.payeeName || '') : payee === 'salaryAccount' ? '入薪資帳戶' + (params.payeeName ? '：' + params.payeeName : '') : '______________'));
         if (params.receiptMode) {
             // 領據（鐘點費）版：數量欄改「數時」、付款方式勾付代墊人
             xml = patchStr(xml, 'H19', '數時');

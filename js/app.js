@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('budgetCategory').value = '122充實行政人力經費';
         const month = parseInt(document.getElementById('dateMonth').value, 10) || '';
         purposeInput.value = `約僱人員${month}月薪資`;
-        document.getElementById('payeeType').value = 'other';
+        document.getElementById('payeeType').value = 'salaryAccount';
         const defaults = { salName: '黃啟瑞', salPoint: '310', salGross: '45121', salSelfHealth: '2130', salSelfLabor: '1191', salOrgHealth: '2216', salOrgLabor: '4223', salOrgPension: '2748' };
         try {
             const saved = JSON.parse(localStorage.getItem('haihu-budget-salary')) || {};
