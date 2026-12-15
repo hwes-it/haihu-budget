@@ -280,17 +280,12 @@ const ExcelGenerator = (() => {
             const gross = n(s.salGross);
             const self = n(s.salSelfHealth) + n(s.salSelfLabor) + n(s.salSelfPension);
             const org = n(s.salOrgHealth) + n(s.salOrgLabor) + n(s.salOrgPension);
-            const roster = [
-                `桃園市海湖國小 ${params.year}年${params.month}月份${s.salTitle || '約僱人員薪資印領清冊'}`,
-                '約僱人員｜起迄日期｜薪點｜應領薪資｜實領金額',
-                `${s.salName || ''}｜${s.salPeriod || ''}｜${s.salPoint || ''}｜${gross.toLocaleString()}｜${(gross - self).toLocaleString()}`,
-                '自付額：健保｜勞保｜勞退｜合計',
-                `${n(s.salSelfHealth).toLocaleString()}｜${n(s.salSelfLabor).toLocaleString()}｜${n(s.salSelfPension).toLocaleString()}｜${self.toLocaleString()}`,
-                '機關補助：健保｜勞保｜勞退｜合計',
-                `${n(s.salOrgHealth).toLocaleString()}｜${n(s.salOrgLabor).toLocaleString()}｜${n(s.salOrgPension).toLocaleString()}｜${org.toLocaleString()}`,
-                `動支總額：${(gross + org).toLocaleString()} 元`
-            ].join('\n');
-            xml = patchStr(xml, 'T20', roster);
+            xml = patchStr(xml, 'T19', `${(s.salTitle || '桃園市海湖國小約僱人員薪資印領清冊').replace('桃園市海湖國小', `桃園市海湖國小 ${params.year}年${params.month}月份`)}`);
+            xml = patchStr(xml, 'T22', s.salName || '');
+            xml = patchStr(xml, 'U22', s.salPeriod || '');
+            xml = patchStr(xml, 'V22', s.salPoint || '');
+            const cells = { W22: gross, X22: gross - self, Y22: n(s.salSelfHealth), Z22: n(s.salSelfLabor), AA22: n(s.salSelfPension), AB22: self, AC22: n(s.salOrgHealth), AD22: n(s.salOrgLabor), AE22: n(s.salOrgPension), AF22: org };
+            for (const [cell, v] of Object.entries(cells)) xml = patchNum(xml, cell, v);
         }
         zip.file('xl/worksheets/sheet1.xml', xml);
         // 支出科目分攤表（sheet2）：有填分攤列才寫入，否則保持空白範本
@@ -324,7 +319,7 @@ const ExcelGenerator = (() => {
             const gross = n(s.salGross);
             const self = n(s.salSelfHealth) + n(s.salSelfLabor) + n(s.salSelfPension);
             const org = n(s.salOrgHealth) + n(s.salOrgLabor) + n(s.salOrgPension);
-            sxml = patchStr(sxml, 'A1', `桃園市海湖國小 ${params.year}年${params.month}月份${s.salTitle || '約僱人員薪資印領清冊'}`);
+            sxml = patchStr(sxml, 'A1', `${(s.salTitle || '桃園市海湖國小約僱人員薪資印領清冊').replace('桃園市海湖國小', `桃園市海湖國小 ${params.year}年${params.month}月份`)}`);
             sxml = patchStr(sxml, 'A3', s.salName || '');
             sxml = patchStr(sxml, 'B3', s.salPeriod || '');
             sxml = patchStr(sxml, 'C3', s.salPoint || '');
